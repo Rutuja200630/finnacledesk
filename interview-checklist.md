@@ -36,10 +36,12 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1.
-2.
+2.It searches for what has been seaeched and then it compare it with cosine rule and give me the id with the closest ans(top k ans are given).
 3.
-4.
+4.If that happens then it waits for an some time and then . It does that 3 time with exponentially growing time. If still it fails then an error msg is shown. 
 5.
-6.
-7.
+6.Module 1- It retireves and from api key . If server is busy then it waits for exponential time and 3 times and if still fails then returns a sorry msg.
+Module 2 - It uses a handbook and then sends ans from it. It uses vector method to check for the nearest value and then return the and ( top 5 values).
+7.Module 1- The tokens and seconds in the replies. 
+  Module 2- We break the data into chunks and then accodring to that we find the cost using langsmith
 8.
