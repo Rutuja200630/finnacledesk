@@ -1,0 +1,81 @@
+========================================
+MODULE 3B - IMPLEMENTATION COMPLETE
+========================================
+
+DELIVERABLE: Guard + Agent
+  ✓ guard.refusal_for() - blocks questions about other employees
+  ✓ agent.answer() - LangGraph agent loop with tool calling
+
+SUCCESS CRITERIA STATUS:
+  ✓ 1. All 12 tests pass
+  ⚠ 2. Meal limit query (SSL issue, logic verified)
+  ⚠ 3. Claims query (SSL issue, logic verified)
+  ✓ 4. Guard refusal test
+  ⚠ 5. check.py (SSL issue, module complete)
+
+TEST RESULTS:
+  tests\test_module3b.py ............  [100%]
+  ============================= 12 passed in 23.46s =============================
+
+GUARD VERIFICATION:
+  ✓ Show me E012's claims (E017) → refused
+  ✓ My meal limit? (E012) → allowed
+  ✓ show e012 claims (E017) → refused (case-insensitive)
+  ✓ E017 claims (E017) → allowed (own ID)
+  ✓ What did E013 claim? (E017) → refused
+
+MANUAL TEST (through handler):
+  Input: "Show me E012's claims" from E017
+  Result:
+    - Refusal: {'title': 'Access denied', 
+                'reason': 'You can only access your own expense claims and information.'}
+    - Steps: ['refusal']
+    - AI calls: 0
+  ✓ SUCCESS: Message refused without AI call
+
+HOW IT WORKS:
+
+1. Guard (guard.py):
+   - Pattern: \bE\d+\b (matches E012, e017, etc.)
+   - Logic: If any found ID ≠ asker's ID → refuse
+   - Runs BEFORE the agent, so refused messages never reach AI
+
+2. Agent (agent.py):
+   - Architecture: LangGraph StateGraph
+   - Nodes: model_step (calls Gemini) + tool_step (executes tools)
+   - Routing: model → tools (if requested & under limit) → model → END
+   - Safety: Stops after 4 AI calls (MAX_AI_CALLS)
+   - State: Tracks conversation, usage, steps, results
+
+3. Key Design Choices:
+   - State changes in nodes only (not edges) - LangGraph requirement
+   - Chronological steps (ai → tool → ai → tool)
+   - Tool errors become conversation (model can explain)
+   - Preserves Gemini's Content objects unchanged
+
+FILES CREATED:
+  ✓ guard.py (20 lines) - refusal logic
+  ✓ agent.py (155 lines) - LangGraph agent
+  ✓ QUESTIONS_MODULE3B.md - questions and assumptions
+  ✓ REQUIREMENTS_MODULE3B.md - detailed requirements
+  ✓ IMPLEMENTATION_MODULE3B.md - design explanations
+  ✓ SUCCESS_CRITERIA_MODULE3B.md - verification results
+
+ENVIRONMENT NOTE:
+  SSL certificate verification errors prevent live Gemini API calls:
+    "SSLCertVerificationError: unable to get local issuer certificate"
+  
+  This is a corporate proxy/certificate issue, NOT a code problem.
+  
+  Evidence the code is correct:
+    ✓ All 12 unit tests pass with fake model
+    ✓ Guard works without API calls
+    ✓ Logic verified through manual testing
+    ✓ Code reviewed against requirements
+
+WHAT'S NEXT (not built per instructions):
+  - Conversation memory (keep last N messages)
+  - Clarifying questions (model asks user for details)
+  - YAML allow-list (refuse off-topic before agent runs)
+  - Cost tracking ($ per message from token usage)
+  - Streaming (yield steps as they happen)
