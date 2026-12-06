@@ -1,107 +1,69 @@
-# Execution Plan - Module 2
+# Execution Plan: Module 3a - Employee Expense Claims Tool
 
 ## Files to Change
 
-### 1. `build_index.py` - Implement `split_into_rules()`
-**What changes:** Fill the `split_into_rules(text)` function (currently raises NotImplementedError).
+### 1. `finnacle_mcp_server/server.py`
+**Action:** Add the `get_my_expense_claims` tool after the `search_handbook` tool (after line 44, the comment marking where to add it).
 
-**Why:** This function parses the cleaned handbook markdown into individual rule passages that can be embedded and stored in Chroma.
+**Changes:**
+1. Create a Pydantic input model `GetMyExpenseClaimsInput(BaseModel)` with no fields (empty class body with `pass`)
+2. Add the `@mcp.tool()` decorated function `get_my_expense_claims` that:
+   - Takes only `ctx: Context` as parameter (no other inputs)
+   - Has a comprehensive docstring describing what it returns and that it takes no input
+   - Reads `asker_id` using `asker_id_from(ctx)`
+   - Raises an error if asker_id is None
+   - Reads and parses `data/expense_claims.csv`
+   - Filters claims where `employee_id == asker_id`
+   - Sorts by `expense_date` descending (newest first)
+   - Returns all fields except `decided_by` as JSON
 
-**How:**
-- Use `RULE_ID_PATTERN.finditer()` to find all headings matching `### **[A-Z]+-\d{3} Title**`
-- For each match, extract rule_id (group 1) and title (group 2)
-- Extract text from the end of this heading to the start of the next heading (or end of document)
-- Strip whitespace from text
-- Build full_content as `f"{rule_id} {title}\n\n{text}"`
-- Return list of dicts with rule_id, title, text, full_content
+**Why this file:** This is the MCP server that exposes tools to the AI model. The module prompt specifies adding the tool here.
 
-**Edge cases handled:**
-- Empty text between headings: Include the rule with empty string
-- Malformed headings (non-matching level-3 headings): Raise an error to fail fast
+## Tests to Run
 
----
+### 1. Unit Tests
+**Command:** `uv run pytest tests/test_module3a.py`  
+**Expected:** All 7 tests pass
+- `test_the_tool_exists` - verifies the tool is registered
+- `test_an_employee_sees_only_their_own_claims` - E017 sees only EXP-0033
+- `test_claims_come_newest_first` - E012's claims ordered correctly
+- `test_each_claim_has_the_described_fields` - all required fields present
+- `test_the_tool_takes_no_inputs` - input schema has no properties
+- `test_a_call_with_no_asker_is_refused` - error when no asker_id
+- `test_an_unknown_employee_gets_no_claims` - E999 returns []
 
-### 2. `handbook_search.py` - Implement `search()`
-**What changes:** Fill the `search(question)` function (currently raises NotImplementedError).
+### 2. Integration Tests
+**Command:** `uv run tools_check.py --as E017`  
+**Expected:** Shows 1 claim (EXP-0033 only)
 
-**Why:** This function performs the semantic search to find relevant handbook rules for a given question.
+**Command:** `uv run tools_check.py --as E012`  
+**Expected:** Shows 2 claims (EXP-0031, EXP-0027) for E012 only
 
-**How:**
-- Call `embed_question(question)` to get the question vector
-- Call `open_collection()` to get the Chroma collection
-- Call `collection.query(query_embeddings=[question_vector], n_results=TOP_K, include=["metadatas", "distances"])`
-- For each result, extract metadata fields (rule_id, title, text, source) and calculate score = max(0, min(1, 1 - distance))
-- Return list of passage dicts sorted best first (Chroma already returns them in order)
+### 3. Code Quality
+**Command:** `uv run check.py`  
+**Expected:** Every line passes
 
-**Edge cases handled:**
-- Score clamping: Ensure all scores are in [0, 1] even if distance has numerical errors
-- Empty results: Return empty list if no passages found
+## What We Will NOT Do
 
----
+1. **Not changing mcp_runtime.py** - It already correctly passes asker_id in the meta; no changes needed.
 
-### 3. `handbook_search.py` - Implement `found_rule_ids()`
-**What changes:** Fill the `found_rule_ids(reply, passages)` function (currently raises NotImplementedError).
+2. **Not changing test_module3a.py** - The tests are locked and must not be modified.
 
-**Why:** This function filters Gemini's cited rule IDs to only those that the search actually found, preventing hallucinated sources.
+3. **Not changing the data files** - expense_claims.csv and employees.csv are given data.
 
-**How:**
-- Build a set of valid rule IDs from passages: `{p["rule_id"] for p in passages}`
-- Use `RULE_ID.findall(reply)` to extract all rule IDs from the reply text
-- Filter to keep only IDs in the valid set
-- Deduplicate while preserving order (use dict.fromkeys() or manual list building)
-- Return the filtered, deduplicated list
+4. **Not adding a handler in handler.py yet** - Module 3b will build the agent that decides when to call this tool.
 
-**Edge cases handled:**
-- Duplicate mentions: Each ID appears only once, at first mention position
-- Case sensitivity: Use exact regex match (uppercase only)
-- Made-up IDs: Filtered out by the valid set check
+5. **Not testing through the chat UI** - The chat page can't use this tool until module 3b adds the agent routing.
 
----
-
-## Tests to Write
-
-**No new test files needed.** The locked tests in `tests/test_module2.py` already cover all requirements:
-- `test_the_handbook_splits_into_its_12_rules` - Verifies 12 rules extracted
-- `test_each_rule_has_its_id_title_and_text` - Verifies structure and text boundaries
-- `test_the_closest_rule_comes_first` - Verifies search scoring
-- `test_passages_are_best_first_with_all_their_fields` - Verifies search output format
-- `test_only_rule_ids_the_search_found_are_kept` - Verifies filtering logic
-- `test_a_made_up_rule_is_never_shown_as_a_source` - Verifies end-to-end filtering
-- `test_live_the_meal_question_finds_fin_001` - Live integration test (skipped by default)
-
----
-
-## What Will NOT Be Done
-
-1. **No changes to given helpers:** `open_collection()`, `embed_question()`, `embed_passages()`, `build_index()`, `download_handbook()`, `clean_markdown()` remain unchanged.
-
-2. **No changes to handler.py:** The search integration, citation building, and confidence scoring logic is already implemented.
-
-3. **No changes to UI or server:** `main.py` and `ui/` are complete from Module 1.
-
-4. **No changes to locked tests:** `tests/test_module2.py` is read-only.
-
-5. **No dependency changes:** `chromadb==1.5.9` is pinned and correct.
-
-6. **No .env changes:** Keys remain in `.env` and are never printed.
-
----
+6. **Not adding extra validations** - We won't validate that the employee exists in employees.csv or that claim data is well-formed; we trust the CSV data.
 
 ## Implementation Order
 
-1. **First:** `split_into_rules()` - Foundation for everything else
-2. **Second:** `search()` - Enables handbook search
-3. **Third:** `found_rule_ids()` - Completes the citation filtering
-
-This order allows incremental testing: after step 1, we can build the index; after step 2, we can search it; after step 3, the full flow works end-to-end.
-
----
-
-## Verification Steps
-
-After implementation:
-1. Run `uv run pytest tests/test_module2.py` - All tests pass except live test
-2. Run `uv run build_index.py` - Completes with "Rules indexed: 12"
-3. Run `uv run ask.py "What is my meal limit?" --as E012` - Cites FIN-001
-4. Run `uv run ask.py "What does rule FIN-099 say?" --as E012` - No citation for FIN-099
-5. Run `uv run check.py` - All checks pass
+1. Add the empty Pydantic input model
+2. Add the tool function with its decorator
+3. Write the docstring for the AI model
+4. Implement asker_id reading and validation
+5. Implement CSV reading and filtering
+6. Implement sorting by date descending
+7. Format and return as JSON
+8. Run all tests and verify
