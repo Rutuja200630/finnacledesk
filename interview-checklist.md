@@ -40,14 +40,19 @@ Module 3b- In this we start and then we give the model the prompt and then id it
 2.It searches for what has been seaeched and then it compare it with cosine rule and give me the id with the closest ans(top k ans are given).
 3.Module 3a-The agent doen't not give the info of someone to the other person . It is enforced by using 0 input parameter.
 Module 3b- The agent is not allowed to do more than 4 agent call. also it can't see others info. 
+Module 4- It does not allowed to make decisions on its own. It will read the rules and then from there it can decide . 
 4.If that happens then it waits for an some time and then . It does that 3 time with exponentially growing time. If still it fails then an error msg is shown. 
 5.The data like employess id etc goes in . 
 6.Module 1- It retireves and from api key . If server is busy then it waits for exponential time and 3 times and if still fails then returns a sorry msg.
 Module 3b-It replies on model step function, also it uses trees (langchain).
 Module 2 - It uses a handbook and then sends ans from it. It uses vector method to check for the nearest value and then return the and ( top 5 values).
+Module 4- We have used normailazation vector . 
 7.Module 1- The tokens and seconds in the replies. 
   Module 2- We break the data into chunks and then accodring to that we find the cost using langsmith
   Module 3a- Reading and iterating the csv . 
   module 3b- no of calls
+  Module 4- every look up 
 8.Module 3a- I have built a tool that will not allow any other person to see others info . Also MCP is used. In this jujst tool is made . 
 Module 3b- Here we are calling the tools. The model checks if it has proper parameters . If it has then it goes to the tool perform the function and then give the ans to model .
+Module 4- I have build decide a claim in code. We have 3 rules and it evlaute things based on that and evaluate them accordingly 
+
