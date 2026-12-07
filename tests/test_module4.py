@@ -54,10 +54,11 @@ def test_thirty_one_days_old_is_refused_by_fin_003():
     assert (result["decision"], result["decided_by"]) == ("refused", "FIN-003")
 
 
-def test_a_duplicate_is_refused_by_fin_008():
+def test_a_duplicate_goes_to_manager_review():
     earlier = [{"vendor": "CAFE AROMA", "expense_date": "2026-12-07"}]
     result = decide(claim(vendor="Cafe  Aroma "), earlier)
-    assert (result["decision"], result["decided_by"]) == ("refused", "FIN-008")
+    assert (result["decision"], result["decided_by"]) == ("manager_review", "")
+    assert not result["checks"][2]["passed"]  # FIN-008 check fails
 
 
 def test_same_vendor_on_another_day_is_not_a_duplicate():
@@ -65,9 +66,9 @@ def test_same_vendor_on_another_day_is_not_a_duplicate():
     assert decide(claim(), earlier)["decision"] == "approved"
 
 
-def test_a_duplicate_wins_over_the_deadline():
+def test_deadline_failure_wins_over_duplicate():
     earlier = [{"vendor": "Cafe Aroma", "expense_date": "2026-11-01"}]
-    assert decide(claim(expense_date="2026-11-01"), earlier)["decided_by"] == "FIN-008"
+    assert decide(claim(expense_date="2026-11-01"), earlier)["decided_by"] == "FIN-003"
 
 
 def test_each_check_says_what_was_compared():
