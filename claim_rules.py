@@ -52,8 +52,10 @@ def decide_claim(claim: dict, rules: dict, earlier_claims: list[dict], today: da
          "checked": f"{claim['vendor']} on {claim['expense_date']}: " + ("already claimed" if duplicate else "no earlier claim"),
          "passed": not duplicate},
     ]
+    if duplicate:
+        return {"decision": "refused", "decided_by": "FIN-008", "checks": checks}
     if not checks[1]["passed"]:
         return {"decision": "refused", "decided_by": "FIN-003", "checks": checks}
-    if checks[0]["passed"] and not duplicate:
+    if checks[0]["passed"]:
         return {"decision": "approved", "decided_by": "AUTO-001", "checks": checks}
     return {"decision": "manager_review", "decided_by": "", "checks": checks}

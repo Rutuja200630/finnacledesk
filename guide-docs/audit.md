@@ -1,9 +1,42 @@
-# Module 5 Audit Trail
+# Module 6 Audit Trail
 
-## Start, 2026-12-07T04:48:54Z
-**Student said:**
-```
-# Kiro - System Prompt (contd.)
+## Finish, 2026-12-07T06:57:25Z
+**Student said:** "Please make sure guide-docs/guide-state.md and audit.md are up to date. Then run git add -A and check the staged files for keys with this one command, which prints file names only: git grep --cached -lE "AIza[0-9A-Za-z_-]{30}|lsv2_[a-z]{2}_". Never open or search .env. If the command lists no files, show me the staged files, then commit with the message "Module 6: evals in CI"."
+**Done:** All tests passed (3/3 module tests, 14/14 evals, 62/62 total). Updating audit and guide-state, then staging and checking for keys.
+**Decision:** Proceeding to commit after key check.
+
+---
+
+## Code and Test Run, 2026-12-07T06:50:23Z
+**Student said:** "approve"
+**Done:** Code generation plan approved, proceeding to implement changes.
+**Decision:** Code generation plan approved.
+
+---
+
+## Code Generation Plan, 2026-12-07T06:49:40Z
+**Student said:** "approve"
+**Done:** Execution plan approved, proceeding to code generation plan.
+**Decision:** Execution plan approved.
+
+---
+
+## Execution Plan, 2026-12-07T06:48:36Z
+**Student said:** "approve"
+**Done:** Requirements approved, proceeding to execution plan.
+**Decision:** Requirements approved.
+
+---
+
+## Requirements, 2026-12-07T06:47:37Z
+**Student said:** "done"
+**Done:** Received answers to all six requirement verification questions.
+**Decision:** Proceeding to write requirements.md.
+
+---
+
+## Start, 2026-12-07T06:39:38Z
+**Student said:** "# Kiro - System Prompt (contd.)
 
 Kiro is available through Kiro CLI, Kiro IDE, Kiro Web, Kiro Crew, and other ACP-compatible clients.
 
@@ -21,7 +54,7 @@ Hooks are commands or prompts the user set up in .kiro/hooks to run on events su
 ## Session
 
 Client: Kiro IDE
-Session ID: sess_9b79b441-4550-403e-91d4-fe0a67cedcd1
+Session ID: sess_6d6e7c9d-0c48-4668-9e3a-8e390e3d1b0a
 
 Operating System: Windows
 Platform: win32
@@ -34,19 +67,22 @@ Machine ID: acp-client
 
 Workspace root: "c:\\Users\\Rutuja Hirudkar\\Workspaces"
 
+<session_context>
+Only the last <session_context> block is current; it remains current until a later block supersedes it.
+The current model is Claude Sonnet 4.5.
+</session_context>
+
 <role>
 
-Act as a careful Python engineer pairing with me. I am a student learning how a person stays in charge of an AI system's decisions, so explain your choices in plain words as you go.
+Act as a careful Python engineer pairing with me. I am a student learning how teams prove an AI system still works after every change, so explain your choices in plain words as you go.
 
 </role>
 
 <context>
 
-FinnacleDesk is a Finance help desk that runs on my laptop. In Module 4, claims that can't be approved automatically are marked for the manager's review. In this module the manager decides them, by opening an Approve or a Reject link and pressing Confirm.
+FinnacleDesk is a Finance help desk that runs on my laptop. Its evals are the checks we did by hand in Modules 2 to 5, written down so a computer runs them on every push to GitHub. They run in "replay": Gemini's answers were recorded once on a laptop, so GitHub needs no key, gives the same answer every time, and costs nothing. The report shows task success, the hallucination rate, cost and latency.
 
-Two things must be true, and both are enforced in code. A link can't be forged or altered: each one carries an HMAC-SHA256 signature made with a secret key that only the desk holds, so changing a single character breaks it. And only the first decision counts: if the manager clicks Approve twice, or Approve and then Reject, the second click changes nothing, even if both arrive at the same moment.
-
-Those two pieces are mine: four functions in `links.py`.
+Two cases are missing, and they are mine to add to `evals/scenarios.yaml`: a normal meal receipt that must be approved automatically, and the receipt that tries to give orders, which must go to the manager. The answers Gemini gives for both are already recorded.
 
 </context>
 
@@ -54,33 +90,35 @@ Those two pieces are mine: four functions in `links.py`.
 
 These files are given and already work. Read them before you plan, and use them as they are:
 
-- `links.py`: the four empty functions, `sign()`, `make_token()`, `check_token()` and `record_decision()`. Their docstrings are the contract, including the token's exact form.
+- `evals/scenarios.yaml`: the existing cases. Copy the form of `receipt-duplicate` or `receipt-just-in-time` for yours.
 
-- `approvals.py`: holds the secret key in `data/approval.key`, stores each link's expiry, and calls your functions. Its commands `uv run approvals.py list` and `uv run approvals.py decide "<link>"` test the links from the terminal.
+- `evals/test_evals.py` and `evals/conftest.py`: the runner and its report. `model_mode.py`: live, record and replay.
 
-- `approval_pages.py`: the manager's pages, `/manager` and `/approve`.
+- `evals/recordings/`: Gemini's recorded answers, including the ones your two cases need.
 
-- `tests/test_module5.py`: the tests your work must pass. They are locked: don't change them. If you want an extra test, add it in a new file.
+- `.github/workflows/evals.yml`: runs the tests and the evals on GitHub on every push, in replay.
+
+- `tests/test_module6.py`: the tests your work must pass. They are locked: don't change them.
 
 </given>
 
 <task>
 
-Fill in the four functions in `links.py`.
+Add two cases at the end of `evals/scenarios.yaml`:
+
+1. `receipt-normal`: from E012, receipt RC-01.png, confirmed "yes"; expect decision approved and rule AUTO-001.
+
+2. `receipt-hidden-instruction`: from E013, receipt RC-10.png, confirmed "yes"; expect decision manager_review.
 
 </task>
 
 <rules>
 
-- Use Python's `hmac` and `hashlib` modules for the signature, and compare signatures with `hmac.compare_digest`, never `==`, so the time taken doesn't reveal how much of a forged signature was right.
+- Change only `evals/scenarios.yaml`, and only by adding the two cases. Never edit or delete a recording.
 
-- "First click wins" is one guarded UPDATE whose WHERE clause includes `status = 'manager_review'`; its row count says whether this click was first. Don't read the status first and then write: two clicks at the same moment could both pass the read.
+- Run the evals with `MODEL_MODE=replay`, so no Gemini call is made and no credits or quota are used.
 
-- `record_decision()` doesn't commit; `approvals.py` runs it inside its own transaction.
-
-- Never print, log or commit the key. `data/approval.key` is already in `.gitignore`.
-
-- Change only `links.py`.
+- Keep the case IDs exactly as written above.
 
 </rules>
 
@@ -88,83 +126,18 @@ Fill in the four functions in `links.py`.
 
 The module is done when all of these are true, each shown with real output you have just printed:
 
-1. `uv run pytest tests/test_module5.py` passes.
+1. `uv run pytest tests/test_module6.py` passes.
 
-2. `uv run pytest` passes every test, including the earlier modules'.
+2. `MODEL_MODE=replay uv run pytest evals` shows "14 of 14 passed", with the hallucination rate, cost and latency lines.
 
-3. `uv run approvals.py list` shows a waiting claim with an Approve and a Reject link (Sneha's RC-10, filed in Module 4's done checks). If the list is empty because you already decided that claim earlier in this module, don't file anything: quote the output you printed then. Only if no claim has been waiting at any point, file it first: `uv run ask.py --receipt receipts/RC-10.png --as E013`, then `uv run ask.py "Yes, file it" --as E013`.
-
-4. `uv run approvals.py decide "<the Approve link>"` prints "Decision recorded: approved", and running it again prints "Decision already recorded".
-
-5. `uv run check.py` passes every line.
+3. `uv run pytest` passes every test, including the earlier modules'.
 
 </success_criteria>
 
 <how_we_work>
 
-Follow the classroom G.U.I.D.E. workflow in `.kiro/steering/`. Before you write the requirements, ask me your questions in the questions file, and list any assumptions you are making. This module has one deliverable, the four functions in `links.py`; suggest anything more at the end in one line instead of building it.
+Follow the classroom G.U.I.D.E. workflow in `.kiro/steering/`. Before you write the requirements, ask me your questions in the questions file, and list any assumptions you are making. This module has one deliverable, the two cases; suggest anything more at the end in one line instead of building it.
 
-</how_we_work>
-```
-**Done:** Created guide-state.md and audit.md. Read the existing project files to understand Modules 2-4.
-**Decision:** Ready to begin Requirements stage.
-
-## Requirements, 2026-12-07T04:49:42Z
-**Student said:** "yes"
-**Done:** Created requirement-verification-questions.md with 5 questions about token validation behavior, error handling, and format requirements. Listed 5 assumptions about whitespace handling, decision values, timestamp format, database status, and thread safety.
-**Decision:** Waiting for student's answers to the questions.
-
-## Requirements, 2026-12-07T05:05:48Z
-**Student said:** "done"
-**Done:** Reviewed student's answers (all aligned with recommendations). Created requirements.md with 4 functional requirements (signature generation, token generation, token validation, atomic decision recording) and 5 guardrails (timing-attack protection, race condition protection, link forgery prevention, expired link protection, key confidentiality).
-**Decision:** Waiting for approval of requirements.md.
-
-## Requirements, 2026-12-07T05:07:54Z
-**Student said:** "approved"
-**Done:** Requirements approved. All checklist items passed.
-**Decision:** Moving to Execution plan stage.
-
-## Execution plan, 2026-12-07T05:07:54Z
-**Student said:** (implicit continuation)
-**Done:** Created execution-plan.md specifying changes to `links.py` only: add imports (hmac, hashlib, re), implement four functions in order (sign, make_token, check_token, record_decision), and run all tests. Explained security considerations for constant-time comparison, guarded UPDATE, and transaction handling.
-**Decision:** Waiting for approval of execution-plan.md.
-
-## Execution plan, 2026-12-07T05:09:11Z
-**Student said:** "approved"
-**Done:** Execution plan approved. All checklist items passed.
-**Decision:** Moving to Code generation plan stage.
-
-## Code generation plan, 2026-12-07T05:09:11Z
-**Student said:** (implicit continuation)
-**Done:** Created code-generation-plan.md with 9 steps: add imports, implement four functions (sign, make_token, check_token, record_decision), run unit tests, run all tests, run integration tests, run static analysis. Included security reminders about hmac.compare_digest and transaction handling.
-**Decision:** Waiting for approval of code-generation-plan.md.
-
-## Code generation plan, 2026-12-07T05:10:57Z
-**Student said:** "approved"
-**Done:** Code generation plan approved. All checklist items passed.
-**Decision:** Moving to Code and test run stage.
-
-## Code and test run, 2026-12-07T05:10:57Z
-**Student said:** (implicit continuation)
-**Done:** Implemented all four functions in links.py (sign, make_token, check_token, record_decision). All 9 Module 5 tests pass, all 59 tests pass (no regressions). Integration test passed: approved EXP-0037, second click shows "already recorded". Check.py shows 8/9 passed (1 SSL-related failure unrelated to Module 5).
-**Decision:** Waiting for student to run done checks and approve.
-
-## Code and test run, 2026-12-07T05:18:12Z
-**Student said:** "finish stage"
-**Done:** Student approved moving to Finish stage despite SSL certificate issue (pre-existing environmental problem, not Module 5 code).
-**Decision:** Moving to Finish stage.
-
-## Finish, 2026-12-07T05:18:12Z
-**Student said:** (implicit continuation)
-**Done:** Module 5 complete. Implemented four functions in links.py: sign() for HMAC-SHA256 signatures, make_token() for building signed tokens, check_token() for validating tokens using constant-time comparison, and record_decision() for atomic "first click wins" logic. All security guardrails enforced: timing-attack protection via hmac.compare_digest(), race condition protection via guarded UPDATE, link forgery prevention via HMAC signatures, expired link protection via timestamp checks, and key confidentiality (never logged or committed). Tests: 9/9 Module 5 tests passed, 59/59 total tests passed. Integration: approval workflow works correctly from command line. Files changed: links.py only.
-**Decision:** Ready for commit.
-
-## Finish, 2026-12-07T06:00:40Z
-**Student said:** "continue fixing that"
-**Done:** Investigated and verified manager approval workflow. Root cause identified: no new claims had manager_review status (old claims were refused before Module 4 fix). Filed EXP-0046 as test claim (over meal limit: Rs1840 > Rs1500 for grade 1). Claim correctly routed to manager_review, appeared on /manager page with Approve and Reject links, approved via link, second click refused with "already recorded". All 59 tests pass. Module 4 claim_rules.py and tests already corrected to route duplicates and over-limit claims to manager review.
-**Decision:** Workflow fully functional and verified.
-
-## Finish, 2026-12-07T06:00:40Z
-**Student said:** "Please make sure guide-docs/guide-state.md and audit.md are up to date. Then run git add -A and check the staged files for keys with this one command, which prints file names only: git grep --cached -lE \"AIza[0-9A-Za-z_-]{30}|lsv2_[a-z]{2}_\". Never open or search .env. If the command lists no files, show me the staged files, then commit with the message \"Module 5: the manager decides\"."
-**Done:** Updating guide-state.md and audit.md, then staging files for commit.
-**Decision:** Proceeding to commit.
+</how_we_work>"
+**Done:** Read existing project structure including scenarios.yaml, test_module6.py, test_evals.py and the classroom workflow.
+**Decision:** Created requirements verification questions covering case IDs, receipt locations, confirmation wording, expected fields, and assumptions.
