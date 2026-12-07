@@ -37,7 +37,10 @@ For each question, write two or three sentences in your own words, with one real
 
 1.Module 3a- I have created a tool that limits the other employess from seeing others info. In this just the tool is made .It cannot be stop in loop forever. it uses mcp.
 Module 3b- In this we start and then we give the model the prompt and then id it has vaild things then it goes to tool it uses that and then goes back to the model. and there is a loop. 
+Module 6- I have added testes in this to see if the system is working correctly or not . The system runs this test using previously saved gemini responses.
 2.It searches for what has been seaeched and then it compare it with cosine rule and give me the id with the closest ans(top k ans are given).
+module 6- Evaluation runner checks if the actual response matches the senario or not . We also check for task sucess , halucinations etc
+
 3.Module 3a-The agent doen't not give the info of someone to the other person . It is enforced by using 0 input parameter.
 Module 3b- The agent is not allowed to do more than 4 agent call. also it can't see others info. 
 Module 4- It does not allowed to make decisions on its own. It will read the rules and then from there it can decide . 
@@ -54,8 +57,10 @@ Module 4- We have used normailazation vector .
   Module 3a- Reading and iterating the csv . 
   module 3b- no of calls
   Module 4- every look up 
+  Module 6- Tokens used by ai and how fast it responds.
 8.Module 3a- I have built a tool that will not allow any other person to see others info . Also MCP is used. In this jujst tool is made . 
 Module 3b- Here we are calling the tools. The model checks if it has proper parameters . If it has then it goes to the tool perform the function and then give the ans to model .
 Module 4- I have build decide a claim in code. We have 3 rules and it evlaute things based on that and evaluate them accordingly 
 Module 5- I have build an agent in which the request goes to the manager for approval so in that we use digital signature to authenticate .
+Module 6- I have added 2 evlautions senarios . 1st verifies autiomatic approval and 2nd verifies that does not contain something fishy. 
 
